@@ -27,6 +27,10 @@ type Props = {
 type ModelSort = "name" | "release-date" | "pricing" | `design-arena:${string}`;
 type HintTarget = { anchor: HTMLElement; model: ImageModel };
 
+const defaultModelSort = {
+  value: "release-date" as const,
+  label: "Release date",
+};
 const resolutions = ["512", "1K", "2K", "4K"] as const;
 const squareAspectRatio = "1:1" as const;
 const landscapeAspectRatios = ["16:9", "3:2", "4:3"] as const;
@@ -184,7 +188,7 @@ export function SettingsSidebar({
   onToggleModel,
   onClose,
 }: Props) {
-  const [modelSort, setModelSort] = useState<ModelSort>("name");
+  const [modelSort, setModelSort] = useState<ModelSort>(defaultModelSort.value);
   const [hint, setHint] = useState<{
     model: ImageModel;
     anchor: { left: number; right: number; top: number; height: number };
@@ -245,25 +249,18 @@ export function SettingsSidebar({
     ),
   ].sort((left, right) => left.localeCompare(right));
   const sortOptions: Array<{ value: ModelSort; label: string }> = [
+    defaultModelSort,
     { value: "name", label: "Name" },
-    { value: "release-date", label: "Release date" },
     { value: "pricing", label: "Pricing" },
     ...designArenaCategories.map((category) => ({
       value: `design-arena:${category}` as ModelSort,
       label: `Rank ${formatCategory(category)}`,
     })),
   ];
-  const activeModelSort = sortOptions.some(
-    (option) => option.value === modelSort,
-  )
-    ? modelSort
-    : "name";
-  const selectedSort = sortOptions.find(
-    (option) => option.value === activeModelSort,
-  ) ?? {
-    value: "name" as const,
-    label: "Name",
-  };
+  const selectedSort =
+    sortOptions.find((option) => option.value === modelSort) ??
+    defaultModelSort;
+  const activeModelSort = selectedSort.value;
   const visibleModels = availableModels
     .filter((model) =>
       [model.providerId, model.modelId, model.name, model.description]
